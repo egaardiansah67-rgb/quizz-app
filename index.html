@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aplikasi Kuis</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        .quiz-container {
+            background-color: #fff;
+            border-radius: 10px;
+            box-shadow: 0 0 10px 2px rgba(100, 100, 100, 0.1);
+            width: 600px;
+            max-width: 95vw;
+            overflow: hidden;
+        }
+        
+        .quiz-header {
+            padding: 4rem;
+        }
+        
+        h2 {
+            padding: 1rem;
+            text-align: center;
+            margin: 0;
+        }
+        
+        ul {
+            list-style-type: none;
+            padding: 0;
+        }
+        
+        ul li {
+            font-size: 1.2rem;
+            margin: 1rem 0;
+        }
+        
+        ul li label {
+            cursor: pointer;
+        }
+        
+        button {
+            background-color: #8e44ad;
+            color: #fff;
+            border: none;
+            display: block;
+            width: 100%;
+            cursor: pointer;
+            font-size: 1.1rem;
+            padding: 1.3rem;
+            transition: all 0.3s ease;
+        }
+        
+        button:hover {
+            background-color: #732d91;
+        }
+        
+        button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .start-screen, .score-container {
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        #start-button, #restart {
+            margin: 20px auto;
+            width: 200px;
+            border-radius: 5px;
+        }
+        
+        #progress {
+            text-align: right;
+            padding: 10px 20px;
+            font-size: 14px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container" id="quiz">
+        <div class="start-screen" id="start-screen">
+            <h2>Selamat Datang di Kuis</h2>
+            <p>Klik tombol di bawah untuk memulai kuis</p>
+            <button id="start-button">Mulai Kuis</button>
+        </div>
+        
+        <div class="quiz-header" id="question-container" style="display: none;">
+            <div id="progress">Pertanyaan 1 dari 5</div>
+            <h2 id="question">Pertanyaan akan muncul di sini</h2>
+            <ul id="answer-buttons">
+                <li>
+                    <input type="radio" name="answer" id="a" class="answer">
+                    <label for="a" id="a_text">Jawaban</label>
+                </li>
+                <li>
+                    <input type="radio" name="answer" id="b" class="answer">
+                    <label for="b" id="b_text">Jawaban</label>
+                </li>
+                <li>
+                    <input type="radio" name="answer" id="c" class="answer">
+                    <label for="c" id="c_text">Jawaban</label>
+                </li>
+                <li>
+                    <input type="radio" name="answer" id="d" class="answer">
+                    <label for="d" id="d_text">Jawaban</label>
+                </li>
+            </ul>
+            <button id="submit" disabled>Lanjut</button>
+        </div>
+        
+        <div class="score-container" id="score-container" style="display: none;">
+            <h2 id="score-text">Skor akhir Anda: 0/5</h2>
+            <button id="restart">Mulai Lagi</button>
+        </div>
+    </div>
+
+    <script>
+        // Data pertanyaan
+        const questions = [
+            {
+                question: "Apa ibukota Indonesia?",
+                answers: [
+                    { text: "Jakarta", correct: true },
+                    { text: "Bandung", correct: false },
+                    { text: "Surabaya", correct: false },
+                    { text: "Medan", correct: false }
+                ]
+            },
+            {
+                question: "Planet terdekat dari Matahari adalah?",
+                answers: [
+                    { text: "Venus", correct: false },
+                    { text: "Bumi", correct: false },
+                    { text: "Mars", correct: false },
+                    { text: "Merkurius", correct: true }
+                ]
+            },
+            {
+                question: "Berapakah hasil dari 7 x 8?",
+                answers: [
+                    { text: "54", correct: false },
+                    { text: "56", correct: true },
+                    { text: "64", correct: false },
+                    { text: "72", correct: false }
+                ]
+            },
+            {
+                question: "Siapa penemu lampu pijar?",
+                answers: [
+                    { text: "Thomas Edison", correct: true },
+                    { text: "Albert Einstein", correct: false },
+                    { text: "Nikola Tesla", correct: false },
+                    { text: "Alexander Graham Bell", correct: false }
+                ]
+            },
+            {
+                question: "Apa nama sungai terpanjang di dunia?",
+                answers: [
+                    { text: "Sungai Amazon", correct: false },
+                    { text: "Sungai Nil", correct: true },
+                    { text: "Sungai Mississippi", correct: false },
+                    { text: "Sungai Yangtze", correct: false }
+                ]
+            }
+        ];
+
+        // Elemen DOM
+        const startScreen = document.getElementById('start-screen');
+        const questionContainer = document.getElementById('question-container');
+        const scoreContainer = document.getElementById('score-container');
+        const startButton = document.getElementById('start-button');
+        const submitButton = document.getElementById('submit');
+        const restartButton = document.getElementById('restart');
+        const questionElement = document.getElementById('question');
+        const progressElement = document.getElementById('progress');
+        const scoreText = document.getElementById('score-text');
+        const answerElements = [
+            document.getElementById('a_text'),
+            document.getElementById('b_text'),
+            document.getElementById('c_text'),
+            document.getElementById('d_text')
+        ];
+        const answerInputs = [
+            document.getElementById('a'),
+            document.getElementById('b'),
+            document.getElementById('c'),
+            document.getElementById('d')
+        ];
+
+        // Variabel state
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        // Fungsi untuk memulai kuis
+        function startQuiz() {
+            startScreen.style.display = 'none';
+            questionContainer.style.display = 'block';
+            currentQuestionIndex = 0;
+            score = 0;
+            showQuestion();
+        }
+
+        // Fungsi untuk menampilkan pertanyaan
+        function showQuestion() {
+            resetState();
+            const currentQuestion = questions[currentQuestionIndex];
+            questionElement.innerText = currentQuestion.question;
+            progressElement.innerText = `Pertanyaan ${currentQuestionIndex + 1} dari ${questions.length}`;
+            
+            currentQuestion.answers.forEach((answer, index) => {
+                answerElements[index].innerText = answer.text;
+                answerInputs[index].dataset.correct = answer.correct;
+            });
+            
+            // Tambahkan event listener untuk setiap pilihan jawaban
+            answerInputs.forEach(input => {
+                input.addEventListener('change', selectAnswer);
+            });
+        }
+
+        // Reset state pilihan jawaban
+        function resetState() {
+            submitButton.disabled = true;
+            answerInputs.forEach(input => {
+                input.checked = false;
+            });
+        }
+
+        // Ketika jawaban dipilih
+        function selectAnswer() {
+            submitButton.disabled = false;
+        }
+
+        // Ketika tombol submit diklik
+        function submitAnswer() {
+            // Cari jawaban yang dipilih
+            let selectedAnswer = null;
+            for (const input of answerInputs) {
+                if (input.checked) {
+                    selectedAnswer = input;
+                    break;
+                }
+            }
+            
+            // Jika jawaban benar, tambahkan skor
+            if (selectedAnswer && selectedAnswer.dataset.correct === "true") {
+                score++;
+            }
+            
+            // Lanjut ke pertanyaan berikutnya atau tampilkan skor
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                showQuestion();
+            } else {
+                showScore();
+            }
+        }
+
+        // Tampilkan skor akhir
+        function showScore() {
+            questionContainer.style.display = 'none';
+            scoreContainer.style.display = 'block';
+            scoreText.innerText = `Skor akhir Anda: ${score}/${questions.length}`;
+        }
+
+        // Mulai lagi kuis
+        function restartQuiz() {
+            scoreContainer.style.display = 'none';
+            startScreen.style.display = 'block';
+        }
+
+        // Event listeners
+        startButton.addEventListener('click', startQuiz);
+        submitButton.addEventListener('click', submitAnswer);
+        restartButton.addEventListener('click', restartQuiz);
+    </script>
+</body>
+</html>
